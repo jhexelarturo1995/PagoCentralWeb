@@ -1,0 +1,100 @@
+@using PagoCentral.Models.ViewModel
+@using PagoCentral.Utils
+@model ComprobantePagoViewModel
+
+@{
+    ViewData["Title"] = "Mis comprobantes";
+    Layout = "_Layout";
+
+    var u = Context.GetUserSession();
+    var isUsuarioConectado = u?.isUsuarioConectado ?? false;
+}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <p>Presione <a href="@Url.Action("UpdateProfile")">aquí</a> para actualizar tus datos personales</p>
+
+        <div class="list-group">
+            @foreach (var item in Model.Items)
+            {
+                var f = item.dt_fecha ?? DateTime.MinValue;
+                var diaMes = f == DateTime.MinValue ? "" : f.ToString("dd/MM");
+                var anio = f == DateTime.MinValue ? "" : f.ToString("yyyy");
+                var nombres = $"{item.vc_nombre} {item.vc_ape_paterno} {item.vc_ape_materno}".Trim();
+
+                <div class="pc-item d-flex align-items-center justify-content-between">
+                    <div class="pc-date text-danger fw-bold text-center">
+                        <div class="pc-date-top">@diaMes</div>
+                        <div class="pc-date-year">@anio</div>
+                    </div>
+
+                    <div class="pc-body flex-fill">
+                        <div class="pc-title fw-bold">@(!string.IsNullOrWhiteSpace(nombres) ? nombres : "Clientes varios")</div>
+                        <div class="pc-line">Operador: Claro</div>
+                        <div class="pc-line">Celular: @item.vc_nro_celular</div>
+                        <div class="pc-line">Importe: S/ @item.nu_importe_total?.ToString("0.##")</div>
+                    </div>
+
+                    <!-- Solo aquí se realiza la acción -->
+                    <button type="button"
+                            class="pc-icon btn btn-link p-0 text-decoration-none"
+                            title="Ir a verificación por SMS"
+                            aria-label="Ir a verificación por SMS"
+                            onclick="irAVerificacionSms('@item.vc_nro_celular')">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            }
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="small text-muted">
+                Mostrando @Model.Start–@Model.End de @Model.TotalRows · Página @Model.Page de @Model.TotalPages
+            </div>
+
+            <nav aria-label="Paginación">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Action("List", new { idCliente = Model.IdCliente, page = 1 })">«</a>
+                    </li>
+                    <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Action("List", new { idCliente = Model.IdCliente, page = Model.Page - 1 })">‹</a>
+                    </li>
+
+                    @for (int p = Model.First; p <= Model.Last; p++)
+                    {
+                        <li class="page-item @(p == Model.Page ? "active" : "")">
+                            <a class="page-link" href='@Url.Action("List", new { idCliente = Model.IdCliente, page = p })'>@p</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(Model.Page == Model.TotalPages || Model.TotalPages == 0 ? "disabled" : "")">
+                        <a class="page-link" href='@Url.Action("List", new { idCliente = Model.IdCliente, page = Model.Page + 1 })'>›</a>
+                    </li>
+                    <li class="page-item @(Model.Page == Model.TotalPages || Model.TotalPages == 0 ? "disabled" : "")">
+                        <a class="page-link" href='@Url.Action("List", new { idCliente = Model.IdCliente, page = Model.TotalPages })'>»</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+    </div>
+</div>
+@section Scripts {
+    <script>
+        // Flag desde el servidor
+        const isUsuarioConectado = @(isUsuarioConectado.ToString().ToLower());
+
+        function irAVerificacionSms(phoneNumber) {
+            if (isUsuarioConectado) {
+                alert('aqui sera un descagar directo supongo xdd');
+                return
+            }
+
+            // Construimos la URL respetando tu patrón
+                 const baseUrl = '@Url.Action("SmsCheck")'; // sin params en Razor
+                const url = `${baseUrl}?phoneNumber=${encodeURIComponent(phoneNumber)}`;
+
+            window.location.href = url;
+        }
+    </script>
+}

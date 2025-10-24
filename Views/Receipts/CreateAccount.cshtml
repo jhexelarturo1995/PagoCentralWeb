@@ -1,0 +1,161 @@
+@using PagoCentral.Models.ViewModel
+@model RegistrarUsuarioViewModel
+@{
+    ViewData["Title"] = "Crear cuenta";
+    Layout = "_Layout";
+}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <p class="text-muted">El código ha sido verificado correctamente. Antes de actualizar tus datos deberás crear tu cuenta</p>
+
+        <form id="frmAccount" novalidate>
+            <div class="inputs-design mb-3">
+                <input id="email" type="email" class="form-control" placeholder=" " required>
+                <label for="email" class="form-label floating">Correo electrónico</label>
+                <div class="invalid-feedback" id="errEmail"></div>
+            </div>
+
+            <div class="inputs-design mb-3 position-relative">
+                <input id="pass1" type="password" class="form-control pe-5" placeholder=" " required>
+                <label for="pass1" class="form-label floating">Contraseña</label>
+
+                <button type="button"
+                        class="btn btn-link p-0 position-absolute end-0 top-50 translate-middle-y me-2"
+                        aria-label="Mostrar u ocultar contraseña"
+                        onclick="togglePwd('pass1','icoPass1')">
+                    <i id="icoPass1" class="bi bi-eye"></i>
+                </button>
+            </div>
+
+            <div class="inputs-design mb-3 position-relative">
+                <input id="pass2" type="password" class="form-control pe-5" placeholder=" " required>
+                <label for="pass2" class="form-label floating">Repetir contraseña</label>
+                <div class="invalid-feedback" id="errPass"></div>
+
+                <button type="button"
+                        class="btn btn-link p-0 position-absolute end-0 top-50 translate-middle-y me-2"
+                        aria-label="Mostrar u ocultar contraseña"
+                        onclick="togglePwd('pass2','icoPass2')">
+                    <i id="icoPass2" class="bi bi-eye"></i>
+                </button>
+            </div>
+
+            <button type="button" class="btn btn-primary w-100" onclick="crearCuenta()">Crear mi cuenta</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+        function togglePwd(inputId, iconId){
+          var el = document.getElementById(inputId)
+          var ico = document.getElementById(iconId)
+          if (!el) return
+          var show = el.type === 'password'
+          el.type = show ? 'text' : 'password'
+          if (ico){
+            // cambia icono: ojo ↔ ojo tachado
+            ico.classList.toggle('bi-eye', !show)
+            ico.classList.toggle('bi-eye-slash', show)
+          }
+        }
+
+        function crearCuenta(){
+
+            var mail = document.getElementById('email')
+            var primeraContraseña = document.getElementById('pass1')
+            var segundaContraseña = document.getElementById('pass2')
+            var eM   = document.getElementById('errEmail')
+            var eP   = document.getElementById('errPass')
+
+            // limpiar estados
+            eM.textContent = ''
+            eP.textContent = ''
+            mail.classList.remove('is-invalid')
+            primeraContraseña.classList.remove('is-invalid')
+            segundaContraseña.classList.remove('is-invalid')
+
+            var ok = true
+
+            // valida email usando HTML5 (evitamos regex con @@ en Razor)
+            if (!mail.checkValidity()){
+              eM.textContent = 'Correo inválido.'
+              mail.classList.add('is-invalid')
+              ok = false
+            }
+
+            // valida contraseñas
+            if ((primeraContraseña.value ||'').length < 6){
+              eP.textContent = 'Mínimo 6 caracteres.'
+              primeraContraseña.classList.add('is-invalid')
+              ok = false
+            } else if (primeraContraseña.value !== segundaContraseña.value){
+              eP.textContent = 'Las contraseñas no coinciden.'
+              segundaContraseña.classList.add('is-invalid')
+              ok = false
+            }
+
+            if (!ok) return
+
+            var modelo = {
+                vc_correo_electronico: $('#email').val(),
+                vc_primera_contraseña: $('#pass1').val(),
+                vc_segunda_contraseña: $('#pass2').val(),
+                vc_contrasena       : $('#pass1').val(),
+                nu_id_cliente: @Model.IdCliente,
+                vc_nro_celular: @Model.phone
+            }
+
+            $.ajax({
+                url: '@Url.Action("InsCreateAccount")',
+                type: 'POST',
+                data: { model: modelo },
+                global: false,
+                success: function(r){
+                  console.log(r)
+
+                  if(r.resultado.nu_tran_stdo == "1"){
+                        enviarCodigoCorreoElectronico();
+                  } else {
+                    alert(r.resultado.tx_tran_mnsg)
+                    return
+                  }
+                },
+                error: function(xhr){
+                  if (xhr.status === 401){
+                    AlertForm("Sesión expirada. Redirigiendo al login...")
+                    window.location.href = '@Url.Action("Index")'
+                  }
+                }
+            })
+        }
+
+         function enviarCodigoCorreoElectronico(){
+             $.ajax({
+                url: '@Url.Action("InsValidacionCodeCorreoElectronico")',
+                type: 'POST',
+                global: false,
+                success: function(r){
+                    console.log(r)
+
+                    if(r.resultado.nu_tran_stdo == "1"){
+
+                          const baseUrl = '@Url.Action("EmailCode", "Receipts")';
+                        window.location.href = `${baseUrl}`;
+                    }
+                    else {
+                        alert(r.resultado.tx_tran_mnsg)
+                        return
+                    }
+                },
+                error: function(xhr){
+                    if (xhr.status === 401){
+                    AlertForm("Sesión expirada. Redirigiendo al login...")
+                    window.location.href = '@Url.Action("Index")'
+                    }
+                }
+            })
+         }
+    </script>
+}

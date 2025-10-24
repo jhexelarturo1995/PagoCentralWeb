@@ -1,0 +1,189 @@
+@using PagoCentral.Models.ViewModel
+@model ValidacionSmsViewModel
+@{
+    ViewData["Title"] = "Código de verificación";
+    Layout = "_Layout";
+}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <p>Hemos enviado un código de verificación por SMS a tu celular, por favor ingresa el código.</p>
+
+        <form id="frmCode" novalidate>
+            <div class="inputs-design mb-2">
+                <input id="code"
+                       class="form-control"
+                       inputmode="numeric"
+                       maxlength="6"
+                       placeholder=" "
+                       required
+                       oninput="PC.onlyDigits(event)">
+                <label for="code" class="form-label floating">Código de Verificación</label>
+                <div class="invalid-feedback">Ingresa el código.</div>
+            </div>
+
+            <p class="text-muted small">
+                Por favor espera unos segundos, en caso de no recibir el código haz click en aquí para reenviarlo
+            </p>
+
+            <!-- ⬇️ NUEVO: Bloque de reenvío encima de Continuar -->
+            <div class="mb-3" id="resendContainer">
+                <span class="text-muted small" id="resendCountdown">Podrás reenviar en <span id="resendSeconds">30</span>s…</span>
+                <button type="button"
+                        class="btn btn-link p-0 ms-2"
+                        id="btnReenviar"
+                        onclick="reenviarCodigo()"
+                        style="display:none;">
+                    Reenviar código
+                </button>
+            </div>
+            <!-- ⬆️ NUEVO -->
+
+            <button type="button" class="btn btn-primary w-100" onclick="continuar()">Continuar</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        window.PC = window.PC || {};
+
+        $(document).ready(function () {
+          iniciarTemporizadorReenvio();
+        });
+        
+        
+     
+
+        function iniciarTemporizadorReenvio(){
+          var secs = 180;
+          var secEl = document.getElementById('resendSeconds');
+          var cdEl  = document.getElementById('resendCountdown');
+          var btnEl = document.getElementById('btnReenviar');
+
+          var itv = setInterval(function(){
+            secs--;
+            if (secEl) secEl.textContent = secs;
+            if (secs <= 0){
+              clearInterval(itv);
+              if (cdEl) cdEl.style.display = 'none';
+              if (btnEl) btnEl.style.display = 'inline-block';
+            }
+          }, 1000);
+        }
+
+        PC.onlyDigits = function (ev) {
+          var el = ev && ev.target ? ev.target : null;
+          if (!el) return;
+          var v = (el.value || '').replace(/\D+/g, '').slice(0, 6);
+          if (el.value !== v) el.value = v;
+        };
+
+
+        function continuar(){
+          var codeEl = document.getElementById('code');
+          var code = (codeEl.value || '').trim();
+
+          if (code.length !== 6) {
+            codeEl.classList.add('is-invalid');
+            codeEl.addEventListener('input', function onInp(){
+              codeEl.classList.remove('is-invalid');
+              codeEl.removeEventListener('input', onInp);
+            });
+            return;
+          }
+
+          var modelo = {
+            vc_cod_validacion: code,
+            nu_id_cliente: @Model.IdCliente,
+            vc_nro_celular: @Model.phone
+          };
+
+          $.ajax({
+            url: '@Url.Action("ValidacionCode")',
+            type: 'POST',
+            data: { model: modelo },
+            global: false,
+            success: function(r){
+              console.log(r);
+              // if (r && r.redirect) { window.location.href = r.redirect; return; }
+              
+              // + IdCliente + '/' + phone
+              if(r.resultado.nu_tran_stdo == "1"){
+
+                     var url = '/Receipts/CreateAccount/' + @Model.IdCliente + '/' + @Model.phone;
+                window.location.href = url;
+              }
+              else{
+                  alert(r.resultado.tx_tran_mnsg)
+                  return
+              }
+            },
+            error: function(xhr){
+              if (xhr.status === 401){
+                AlertForm("Sesión expirada. Redirigiendo al login...");
+                window.location.href = '@Url.Action("Index")';
+              }
+            }
+          });
+        }
+
+        // ⬇️ NUEVO: acción para reenviar el código
+        function reenviarCodigo(){
+          var btn = document.getElementById('btnReenviar');
+          if (btn) { btn.disabled = true; }
+
+          var model = {
+                nu_id_cliente: @Model.IdCliente,
+                phone: @Model.phone,
+                vc_nro_celular: @Model.phone
+          };
+
+          $.ajax({
+            url: '@Url.Action("InsValidacionCode")', // Ajusta el nombre de la acción si usas otra
+            type: 'POST',
+            data: { model: model },
+            global: false,
+            success: function(r){
+                if(r.resultado.nu_tran_stdo == "1"){
+                  reiniciarTemporizadorReenvio();
+              }
+              else{
+                  alert(r.resultado.tx_tran_mnsg)
+                  return
+              }
+         
+              // Reiniciar conteo si quieres volver a ocultar el botón:
+            
+            },
+            error: function(xhr){
+              AlertForm && AlertForm("No se pudo reenviar el código. Intenta nuevamente.");
+              if (btn) { btn.disabled = false; }
+            }
+          });
+        }
+
+        // ⬇️ NUEVO: reinicia el temporizador (opcional, tras reenviar)
+        function reiniciarTemporizadorReenvio(){
+          var cdEl  = document.getElementById('resendCountdown');
+          var btnEl = document.getElementById('btnReenviar');
+          var secEl = document.getElementById('resendSeconds');
+
+          if (btnEl) { btnEl.style.display = 'none'; btnEl.disabled = false; }
+          if (secEl) { secEl.textContent = '30'; }
+          if (cdEl)  { cdEl.style.display = 'inline'; }
+
+          var secs = 180;
+          var itv = setInterval(function(){
+            secs--;
+            if (secEl) secEl.textContent = secs;
+            if (secs <= 0){
+              clearInterval(itv);
+              if (cdEl) cdEl.style.display = 'none';
+              if (btnEl) btnEl.style.display = 'inline-block';
+            }
+          }, 1000);
+        }
+        // ⬆️ NUEVO
+    </script>
+}

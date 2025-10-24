@@ -1,0 +1,160 @@
+@{
+    ViewData["Title"] = "Primera vez";
+    Layout = "_Layout";
+}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <p>Veo que es la primera vez que accedes a nuestro servicio. Para poder proseguir te pediremos información sobre tu última compra.</p>
+
+        <form id="frmFirst" novalidate>
+            <div class="inputs-design mb-3">
+                <input id="fecha" type="date" class="form-control" placeholder=" " required>
+                <label for="fecha" class="form-label floating">Fecha de compra</label>
+            </div>
+
+            <!-- Operador móvil como SELECT -->
+            <div class="inputs-design mb-3">
+                <select id="operador" class="form-control" placeholder=" " required>
+                    <option value="" selected disabled>Selecciona tu operador</option>
+                    <option value="1">Movistar</option>
+                    <option value="2">Claro</option>
+                    <option value="3">Entel</option>
+                    <option value="4">Bitel</option>                  
+                </select>
+                <label for="operador" class="form-label floating" style="top: 3px;">Operador móvil</label>
+            </div>
+
+            <!-- Campo visible solo si eligen "Otro" -->
+            <div class="inputs-design mb-3" id="wrapOperadorOtro" style="display:none;">
+                <input id="operadorOtro" type="text" class="form-control" placeholder=" ">
+                <label for="operadorOtro" class="form-label floating">Especifica el operador</label>
+            </div>
+
+            <div class="inputs-design mb-3">
+                <input id="importe" type="number" step="any" inputmode="decimal" class="form-control" placeholder=" " required>
+                <label for="importe" class="form-label floating">Importe recargaste</label>
+            </div>
+
+            <!-- cambiamos submit -> button con onclick -->
+            <button type="button" class="btn btn-primary w-100" onclick="continuar()">Continuar</button>
+        </form>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    .flatpickr-calendar {
+        border-radius: 16px;
+        box-shadow: 0 16px 40px rgba(0,0,0,.14);
+    }
+
+    .flatpickr-day {
+        border-radius: 8px;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+    <script>
+
+        flatpickr("#fecha", {
+            dateFormat: "d/m/Y",
+            maxDate: "today",
+            disableMobile: true // fuerza el modal bonito en móviles
+        });
+        new Choices('#operador', {
+          searchEnabled: false,
+          allowHTML: false,
+          placeholder: true,
+          itemSelectText: ''
+        });
+        // mostrar/ocultar "Otro"
+        (function(){
+          const sel = document.getElementById('operador');
+          const wrapOtro = document.getElementById('wrapOperadorOtro');
+          const inpOtro = document.getElementById('operadorOtro');
+
+          sel.addEventListener('change', function(){
+            if (this.value === 'OTRO') {
+              wrapOtro.style.display = '';
+              inpOtro.setAttribute('required', 'required');
+              inpOtro.focus();
+            } else {
+              wrapOtro.style.display = 'none';
+              inpOtro.removeAttribute('required');
+              inpOtro.value = '';
+            }
+          });
+        })();
+        
+        function continuar(){
+          const fecha   = document.getElementById('fecha').value?.trim();
+          const operadorSel = document.getElementById('operador').value;
+          const operadorOtro = document.getElementById('operadorOtro').value?.trim();
+          const importe = document.getElementById('importe').value?.trim();
+
+          // validaciones mínimas
+          if(!fecha){ document.getElementById('fecha').focus(); return; }
+          if(!operadorSel){ document.getElementById('operador').focus(); return; }
+          if(operadorSel === 'OTRO' && !operadorOtro){
+            document.getElementById('operadorOtro').focus();
+            return;
+          }
+          if(!importe || isNaN(importe)){ document.getElementById('importe').focus(); return; }
+         
+          // Valor final de operador (el seleccionado o el texto de "Otro")
+          const operadorFinal = (operadorSel === 'OTRO') ? operadorOtro : operadorSel;
+       
+          const fechaPE = formatearISOaPE(fecha);
+          var model = {
+              fecha_comprobante : fechaPE,
+              nu_id_operador : operadorSel,
+              nu_importe_comprobante : importe
+          }
+
+          console.log(model)
+         $.ajax({
+            url: '@Url.Action("GetValidaComprobantePago")',
+            type: 'POST',
+            data: { model: model },
+            global: false,
+            success: function(r){
+                if(r.resultado.nu_tran_stdo == "1"){
+                    var IdCliente = r.resultado.nu_tran_pkey;
+                    var showmenu = false;
+
+                    var url = '/Receipts/ValidExitosa/' + IdCliente + '/' + showmenu;
+                    window.location.href = url;
+              }
+              else{
+                  //alert(r.resultado.tx_tran_mnsg)
+                //  return
+
+                var url = '/Receipts/ValidError';
+                    window.location.href = url;
+              }
+
+            },
+            error: function(xhr){
+              AlertForm && AlertForm("No se pudo reenviar el código. Intenta nuevamente.");
+              if (btn) { btn.disabled = false; }
+            }
+          });
+
+        }
+
+        function formatearISOaPE(fecha) {
+          // Si viene "DD/MM/YYYY" -> "YYYY-MM-DD"
+          const m1 = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(fecha || '');
+          if (m1) { const [, dd, mm, yyyy] = m1; return `${yyyy}-${mm}-${dd}`; }
+
+          // Si ya viene "YYYY-MM-DD", la deja igual
+          const m2 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha || '');
+          if (m2) { const [, yyyy, mm, dd] = m2; return `${yyyy}-${mm}-${dd}`; }
+
+          return '';
+        }
+    </script>
+}

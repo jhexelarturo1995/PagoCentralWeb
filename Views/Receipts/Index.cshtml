@@ -1,0 +1,217 @@
+@{
+    ViewData["Title"] = "Comprobantes - Celular";
+    Layout = "_Layout";
+}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h1 class="h5 mb-3"><strong>Bienvenid@@</strong>, aquí podrás descargar tus comprobantes electrónicos por tus compras realizadas de recargas virtuales</h1>
+        <form id="frmPhone" method="post" novalidate>
+            <div class="inputs-design mb-2">
+                <input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="9" placeholder=" " class="form-control" required oninput="PC.onlyDigits(event)">
+                <label for="phone" class="form-label floating">Ingresa tu número celular (＊)</label>
+                <div id="errPhone" class="invalid-feedback">Ingresa un número válido de 9 dígitos que empiece con 9.</div>
+            </div>
+
+            <div id="PasswordVisible" class="inputs-design mb-3 position-relative" hidden="hidden">
+                <input id="password" type="password" class="form-control pe-5" placeholder=" " required>
+                <label for="password" class="form-label floating">Contraseña</label>
+
+                <button type="button"
+                        class="btn btn-link p-0 position-absolute end-0 top-50 translate-middle-y me-2"
+                        aria-label="Mostrar u ocultar contraseña"
+                        onclick="togglePwd('password','icoPass1')">
+                    <i id="icoPass1" class="bi bi-eye"></i>
+                </button>
+            </div>
+
+
+            <div class="form-text">Debe ser el número celular al cual efectuaste la recarga virtual.</div>
+            <button id="btnContinuar" type="button" class="btn btn-primary w-100 mt-3" onclick="continuar()">Continuar</button>
+            <button id="btnIniciarSesion" hidden="hidden" type="button" class="btn btn-primary w-100 mt-3" onclick="iniciarSesion()">Iniciar Sesion</button>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.PC = {
+          onlyDigits: function (e) {
+            e.target.value = (e.target.value || '').replace(/\D/g,'');
+          },
+          next: function(url){ window.location.href = url; }
+        };
+
+
+        history.pushState(null, "", location.href);
+        window.addEventListener("popstate", function () {
+          history.pushState(null, "", location.href);
+        });
+
+        // Evita contenido desde back/forward cache (Safari/Firefox)
+        window.addEventListener("pageshow", function (e) {
+          if (e.persisted) location.reload();
+        });
+        var IdCliente = "";
+        var showmenu = false;
+
+         function togglePwd(inputId, iconId){
+            var el = document.getElementById(inputId)
+            var ico = document.getElementById(iconId)
+            if (!el) return
+            var show = el.type === 'password'
+            el.type = show ? 'text' : 'password'
+            if (ico){
+            // cambia icono: ojo ↔ ojo tachado
+            ico.classList.toggle('bi-eye', !show)
+            ico.classList.toggle('bi-eye-slash', show)
+            }
+        }
+
+
+        function continuar(){
+
+            $('#PasswordVisible').attr('hidden', 'hidden');
+            $('#btnIniciarSesion').attr('hidden', 'hidden');
+            $('#btnContinuar').removeAttr('hidden');
+
+            const $phone = $('#phone');
+            const phone  = ($phone.val() || '').trim();
+            const ok = /^9\d{8}$/.test(phone);
+
+            $phone.toggleClass('is-invalid', !ok);
+            if(!ok){ $phone.focus(); return; }
+
+
+            const token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.ajax({
+              url: '@Url.Action("Search")',
+              type: 'POST',
+              data: { phone: phone },
+              headers: token ? { 'RequestVerificationToken': token } : {},
+              global: false,
+              success: function(r){
+                  //FirstTime  ValidExitosa
+                if (r.ok){
+                    showmenu = r.showmenu
+                     if(r.resultado.nu_tran_stdo == "0"){
+                        var url = '/Receipts/FirstTime/' + phone;
+                            window.location.href = url;
+                      }
+                      else if(r.resultado.nu_tran_stdo == "1"){
+
+                            IdCliente = r.resultado.nu_tran_pkey;
+                          $('#PasswordVisible').removeAttr('hidden');
+                          $('#btnIniciarSesion').removeAttr('hidden');
+                            $('#btnContinuar').attr('hidden', 'hidden');
+                      }
+                      else{
+                           var url = '/Receipts/FirstTime';
+                            window.location.href = url;
+                      }
+                 }
+
+                //if(r && r.redirect) window.location.href = r.redirect;
+              },
+              error: function(xhr){
+                if(xhr.status === 401){
+                  AlertForm("Sesión expirada. Redirigiendo al login...");
+                  window.location.href = '@Url.Action("Index", "Login")';
+                }
+              }
+            });
+        }
+
+        function iniciarSesion(){
+             const $phone = $('#phone');
+            const phone  = ($phone.val() || '').trim();
+            const okPhone = /^9\d{8}$/.test(phone);
+
+            if(!okPhone){
+                $phone.addClass('is-invalid').focus();
+                return;
+            } else {
+                $phone.removeClass('is-invalid');
+            }
+
+
+            const contrasena = $('#password').val()
+
+            if (!contrasena) {
+                $('#password').addClass('is-invalid').focus();
+                return;
+            } else {
+                $('#password').removeClass('is-invalid');
+            }
+
+             var modelo = {
+                vc_contrasena       : $('#password').val(),
+                nu_id_cliente: IdCliente,
+                vc_usuario: phone
+            }
+
+
+            $.ajax({
+                url: '@Url.Action("getUsuarioAgente")',
+                type: 'POST',
+                data: { model: modelo },
+                global: false,
+                success: function(r){
+
+                    if(r.resultado.nu_tran_stdo == "1"){
+
+                        const baseUrl = '@Url.Action("ValidExitosa", "Receipts")';
+                        window.location.href = `${baseUrl}/${IdCliente}/${r.showmenu}`;
+                    }
+                    else if(r.resultado.nu_tran_stdo == "2"){
+
+                        enviarCodigoCorreoElectronico();
+
+                        const baseUrl = '@Url.Action("EmailCode", "Receipts")';
+                        window.location.href = `${baseUrl}`;
+                    }
+                    else {
+                        alert(r.resultado.tx_tran_mnsg)
+                        return
+                    }
+                },
+                error: function(xhr){
+                    if (xhr.status === 401){
+                    AlertForm("Sesión expirada. Redirigiendo al login...")
+                    window.location.href = '@Url.Action("Index")'
+                    }
+                }
+            })
+        }
+
+
+         function enviarCodigoCorreoElectronico(){
+             $.ajax({
+                url: '@Url.Action("InsValidacionCodeCorreoElectronico")',
+                type: 'POST',
+                global: false,
+                success: function(r){
+                    console.log(r)
+
+                    if(r.resultado.nu_tran_stdo == "1"){
+
+                          const baseUrl = '@Url.Action("EmailCode", "Receipts")';
+                        window.location.href = `${baseUrl}`;
+                    }
+                    else {
+                        alert(r.resultado.tx_tran_mnsg)
+                        return
+                    }
+                },
+                error: function(xhr){
+                    if (xhr.status === 401){
+                    AlertForm("Sesión expirada. Redirigiendo al login...")
+                    window.location.href = '@Url.Action("Index")'
+                    }
+                }
+            })
+         }
+
+    </script>
+}

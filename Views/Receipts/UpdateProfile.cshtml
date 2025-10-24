@@ -1,0 +1,347 @@
+@using PagoCentral.Models.ViewModel
+@model UpdateClientViewModel
+@{
+ ViewData["Title"]="Actualizar datos";
+ Layout = "_Layout";
+
+    decimal? selectedId = null;
+    if (Model?.clienteModel?.nu_id_tipo_doc_identidad != null)
+    {
+        selectedId = Convert.ToDecimal(Model.clienteModel.nu_id_tipo_doc_identidad);
+    }
+}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <p>Tu cuenta ha sido creada correctamente. Ahora puedes actualizar tu información para tus futuras compras.</p>
+        <form id="frmUpd">
+            <div class="inputs-design mb-3">
+                <select id="nu_id_tipo_doc_identidad"
+                        name="nu_id_tipo_doc_identidad"
+                        class="form-control"
+                        placeholder=" "
+                        required>
+                    <option value="-1" disabled>
+                        Selecciona tu documento
+                    </option>
+
+                    @foreach (var item in @Model.tipoDocumentoModelList)
+                    {
+                        var isSelected = selectedId.HasValue && item.id.HasValue && item.id.Value == selectedId.Value;
+                        <option value="@item.id" >@item.description</option>
+                    }
+                </select>
+                            <label for="nu_id_tipo_doc_identidad" class="form-label floating" style="top: 3px;">Tipo de Documento Identidad</label>
+            </div>
+
+            <div class="inputs-design mb-3">
+                        <input class="form-control" id="vc_nro_doc_identidad" placeholder=" " required value="@Model.clienteModel.vc_nro_doc_identidad">
+                        <label for="vc_nro_doc_identidad" class="form-label floating">Nro de Documento</label>
+            </div>
+            <div class="inputs-design mb-3">
+                        <input class="form-control" id="vc_nombre" placeholder=" " required value="@Model.clienteModel.vc_nombre">
+                        <label for="vc_nombre" class="form-label floating">Nombres</label>
+            </div>
+            <div class="inputs-design mb-3">
+                        <input class="form-control" id="vc_ape_paterno" placeholder=" " required value="@Model.clienteModel.vc_ape_paterno">
+                        <label for="vc_ape_paterno" class="form-label floating">Apellido Paterno</label>
+            </div>
+            <div class="inputs-design mb-3">
+                        <input class="form-control" id="vc_ape_materno" placeholder=" " required value="@Model.clienteModel.vc_ape_materno">
+                        <label for="vc_ape_materno" class="form-label floating">Apellido Materno</label>
+            </div>
+
+
+            <div class="inputs-design mb-3">
+                <input class="form-control" id="vc_direccion" placeholder=" " value="@Model.clienteModel.vc_direccion">
+                <label for="vc_direccion" class="form-label floating">
+                    Dirección (opcional)
+                </label>
+            </div>
+
+            <div class="inputs-design mb-3">
+                <select id="nu_id_departamento"
+                        name="nu_id_departamento"
+                        class="form-control"
+                        placeholder=" " 
+                        onchange="provinciaSel();"
+                        required>
+                    <option value="-1" disabled>
+                        Selecciona tu departamento
+                    </option>
+
+                    @foreach (var item in @Model.depatamentoModelList)
+                    {
+                        var isSelected = selectedId.HasValue && item.id.HasValue && item.id.Value == selectedId.Value;
+                        <option value="@item.id">@item.description</option>
+                    }
+                </select>
+                <label for="nu_id_departamento" class="form-label floating" style="top: 3px;">Departamento</label>
+            </div>
+            <div class="inputs-design mb-3">
+                <select id="nu_id_provincia"
+                        name="nu_id_provincia"
+                        class="form-control"
+                        placeholder=" "
+                        required
+                        onchange="distritoSel();">
+                    <option value="-1" disabled>
+                        Selecciona tu provincia
+                    </option>
+
+                    @foreach (var item in @Model.provinciaModelList)
+                    {
+                        var isSelected = selectedId.HasValue && item.id.HasValue && item.id.Value == selectedId.Value;
+                        <option value="@item.id">@item.description</option>
+                    }
+                </select>
+                <label for="nu_id_provincia" class="form-label floating" style="top: 3px;">Provincia</label>
+            </div>
+            <div class="inputs-design mb-3">
+                <select id="nu_id_distrito"
+                        name="nu_id_distrito"
+                        class="form-control"
+                        placeholder=" "
+                        required>
+                    <option value="-1" disabled>
+                        Selecciona tu distrito
+                    </option>
+
+                    @foreach (var item in @Model.distritoModelList)
+                    {
+                        var isSelected = selectedId.HasValue && item.id.HasValue && item.id.Value == selectedId.Value;
+                        <option value="@item.id">@item.description</option>
+                    }
+                </select>
+                <label for="nu_id_distrito" class="form-label floating" style="top: 3px;">Distrito</label>
+            </div>
+
+
+    
+                <button type="button" class="btn btn-primary w-100" onclick="actualizarUsuario()">Actualizar</button>
+        </form>
+    </div>
+</div>
+
+
+
+@section Scripts {
+
+    <script>
+        var isPrimeraCarga = true;
+        $(document).ready(function () {
+            $('#nu_id_tipo_doc_identidad').val(@Model.clienteModel.nu_id_tipo_doc_identidad);
+
+            $('#nu_id_departamento').val(@Model.clienteModel.nu_id_departamento);
+            provinciaSel();
+           
+
+            $('#nu_id_tipo_doc_identidad, #vc_nro_doc_identidad, #vc_nombre, #vc_ape_paterno, #vc_ape_materno')
+                .on('input change', function () { clearError($(this)); });
+        });
+
+        function actualizarUsuario() {
+            clearAllErrors();
+
+            // TUS variables, tal cual
+            var nu_id_tipo_doc_identidad    = $('#nu_id_tipo_doc_identidad').val();
+            var vc_nro_doc_identidad        = $('#vc_nro_doc_identidad').val();
+            var vc_nombre                   = $('#vc_nombre').val();
+            var vc_ape_paterno              = $('#vc_ape_paterno').val();
+            var vc_ape_materno              = $('#vc_ape_materno').val();
+            var vc_direccion                = $('#vc_direccion').val();
+            var nu_id_departamento          = $('#nu_id_departamento').val();
+            var nu_id_provincia             = $('#nu_id_provincia').val();
+            var nu_id_distrito              = $('#nu_id_distrito').val();
+
+
+
+           
+            var ok = true;
+
+            // Validaciones (solo ejemplo; ajusta longitudes si quieres)
+            if (!nu_id_tipo_doc_identidad || nu_id_tipo_doc_identidad === '-1') {
+                ok = false; showError($('#nu_id_tipo_doc_identidad'), 'Selecciona tu documento.');
+            }
+
+            if (!vc_nro_doc_identidad || !/^\d{8,15}$/.test(vc_nro_doc_identidad.trim())) {
+                ok = false; showError($('#vc_nro_doc_identidad'), 'Número de documento inválido (8–15 dígitos).');
+            }
+
+            if (!vc_nombre || !/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,}$/.test(vc_nombre.trim())) {
+                ok = false; showError($('#vc_nombre'), 'Nombre inválido. Usa solo letras (mín. 2).');
+            }
+
+            if (!vc_ape_paterno || !/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,}$/.test(vc_ape_paterno.trim())) {
+                ok = false; showError($('#vc_ape_paterno'), 'Apellido inválido. Usa solo letras (mín. 2).');
+            }
+
+            if (!vc_ape_materno || !/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,}$/.test(vc_ape_materno.trim())) {
+                ok = false; showError($('#vc_ape_materno'), 'Apellido inválido. Usa solo letras (mín. 2).');
+            }
+
+             if (nu_id_departamento == '-1') {
+                nu_id_departamento = "0";
+            }
+
+             if (nu_id_provincia == '-1') {
+                nu_id_provincia = "0";
+            }
+
+             if (nu_id_distrito == '-1') {
+                nu_id_distrito = "0";
+            }
+
+            if (!ok) {
+                $('.is-invalid:first').focus();
+                return;
+            }
+
+
+            var modelo = {
+                nu_id_tipo_doc_identidad: nu_id_tipo_doc_identidad,
+                vc_nro_doc_identidad: vc_nro_doc_identidad,
+                vc_nombre: vc_nombre,
+                vc_ape_paterno: vc_ape_paterno,
+                vc_ape_materno: vc_ape_materno,
+                vc_direccion: vc_direccion,
+                nu_id_departamento: nu_id_departamento,
+                nu_id_provincia: nu_id_provincia,
+                nu_id_distrito: nu_id_distrito,
+            }
+
+            $.ajax({
+                url: '@Url.Action("updActualizarCliente")',
+                type: 'POST',
+                data: { model: modelo },
+                global: false,
+                success: function(r){
+                  console.log(r)
+
+                  if(r.resultado.nu_tran_stdo == "1"){
+
+                        var IdCliente = @Model.clienteModel.nu_id_cliente;
+                        var showmenu = true;
+
+                    var url = '/Receipts/ValidExitosa/' + IdCliente + '/' + showmenu;
+                    window.location.href = url;
+                  } else {
+                    alert(r.resultado.tx_tran_mnsg)
+                    return
+                  }
+                },
+                error: function(xhr){
+                  if (xhr.status === 401){
+                    AlertForm("Sesión expirada. Redirigiendo al login...")
+                    window.location.href = '@Url.Action("Index")'
+                  }
+                }
+            })
+           
+        }
+
+      
+        function showError($el, msg) {
+            $el.addClass('is-invalid');
+            if ($el.next('.invalid-feedback').length === 0) {
+                $el.after('<div class="invalid-feedback"></div>');
+            }
+            $el.next('.invalid-feedback').text(msg);
+        }
+        function clearError($el) {
+            $el.removeClass('is-invalid');
+            if ($el.next('.invalid-feedback').length) $el.next('.invalid-feedback').text('');
+        }
+        function clearAllErrors() {
+            $('.is-invalid').removeClass('is-invalid');
+            $('.invalid-feedback').text('');
+        }
+
+        function provinciaSel(){
+          const idDep = $('#nu_id_departamento').val();
+
+          $.ajax({
+            url: '@Url.Action("provinciaSel")',
+            type: 'POST',
+            data: { idDepartamento: idDep },
+            global: false,
+            success: function(r){
+              if (!r || !r.ok) return;
+
+              const $prov = $('#nu_id_provincia');
+              const lista = r.provinciaModelList || [];
+
+              // limpia y coloca placeholder
+              $prov.empty().append(
+                $('<option>', { value: '-1', text: 'Selecciona tu provincia', disabled: true, selected: true })
+              );
+
+              // agrega opciones
+              lista.forEach(p => {
+                $prov.append(new Option(p.description, p.id));
+              });
+
+              // habilita/deshabilita según haya data
+              $prov.prop('disabled', lista.length === 0);
+
+            
+              if(isPrimeraCarga){
+                  $('#nu_id_provincia').val(@Model.clienteModel.nu_id_provincia);               
+              }
+                
+              distritoSel();
+           
+            },
+            error: function(xhr){
+              if(xhr.status === 401){
+                AlertForm("Sesión expirada. Redirigiendo al login...");
+                window.location.href = '@Url.Action("Index", "Login")';
+              }
+            }
+          });
+        }
+
+
+
+        function distritoSel(){
+
+            $.ajax({
+              url: '@Url.Action("distritoSel")',
+              type: 'POST',
+              data: { idDepartamento:   $('#nu_id_departamento').val(), idProvincia:   $('#nu_id_provincia').val() },
+              global: false,
+              success: function(r){
+                 if (!r || !r.ok) return;
+
+                  const distrito = $('#nu_id_distrito');
+                  const lista = r.distritoModelList || [];
+
+                  // limpia y coloca placeholder
+                  distrito.empty().append(
+                    $('<option>', { value: '-1', text: 'Selecciona tu distrito', disabled: true, selected: true })
+                  );
+
+                  // agrega opciones
+                  lista.forEach(p => {
+                    distrito.append(new Option(p.description, p.id));
+                  });
+
+                  // habilita/deshabilita según haya data
+                  distrito.prop('disabled', lista.length === 0);
+
+                    if(isPrimeraCarga){
+                        $('#nu_id_distrito').val(@Model.clienteModel.nu_id_distrito);
+                        isPrimeraCarga = false;
+                    }
+               
+              },
+              error: function(xhr){
+                if(xhr.status === 401){
+                  AlertForm("Sesión expirada. Redirigiendo al login...");
+                  window.location.href = '@Url.Action("Index", "Login")';
+                }
+              }
+            });
+        }
+    </script>
+}
+

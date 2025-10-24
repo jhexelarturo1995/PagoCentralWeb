@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "PagoCentral": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:63495;http://localhost:63496",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "UrlApiGlobal": "https://localhost:44347/",
+        "TokenKey": "pruebaglobal@tisi.com"
+      }
+    }
+  }
+}

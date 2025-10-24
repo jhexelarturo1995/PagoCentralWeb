@@ -1,0 +1,56 @@
+@using PagoCentral.Models.ViewModel
+@model ValidacionSmsViewModel
+@{
+    ViewData["Title"] = "Confirmar SMS";
+    Layout = "_Layout";
+}
+<div class="card shadow-sm">
+    <div class="card-body text-center">
+        <p>Para validar tu identidad se enviará un SMS al celular <strong>@Model.phone</strong>, ¿lo tienes contigo?</p>
+        <div class="d-grid gap-2">
+            <button type="button" class="btn btn-primary" onclick="continuar(@Model.phone, @Model.IdCliente)">>Sí, lo tengo conmigo ></button>
+            <button type="button" class="btn btn-outline-secondary" onclick="history.back()">&lt; No, regresar</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function continuar(phone, IdCliente){
+
+
+             var modelo = {
+                nu_id_cliente: @Model.IdCliente,
+                phone: @Model.phone,
+                vc_nro_celular: @Model.phone
+              };
+
+          $.ajax({
+            url: '@Url.Action("InsValidacionCode")',
+            type: 'POST',
+            data: { model: modelo },
+            global: false,
+            success: function(r){
+              if(r.resultado.nu_tran_stdo == "1"){
+                var url = '/Receipts/SmsCode/' + IdCliente + '/' + phone;
+                window.location.href = url;
+              }
+              else{
+                  alert(r.resultado.tx_tran_mnsg)
+                  return 
+              }
+              
+            },
+            error: function(xhr){
+              if (xhr.status === 401){
+                AlertForm("Sesión expirada. Redirigiendo al login...");
+                window.location.href = '@Url.Action("Index")';
+              }
+            }
+          });
+
+
+          
+        }
+    </script>
+}

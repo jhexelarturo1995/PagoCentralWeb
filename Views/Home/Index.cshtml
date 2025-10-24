@@ -1,0 +1,11 @@
+@{
+  ViewData["Title"] = "Inicio";
+  Layout = "_Layout";
+}
+<div class="text-center py-5">
+  <img src="~/img/logo-kasnet.png" alt="KasNet" style="height:48px" class="mb-3">
+  <h1 class="h4">PagoCentral</h1>
+  <p class="text-muted">Elige una opción en el menú.</p>
+  <a href="@Url.Action("Index","Receipts")" class="btn btn-primary me-2">Descargar comprobantes</a>
+  <a href="@Url.Action("CreateAccount","Receipts")" class="btn btn-outline-primary">Crear cuenta</a>
+</div>

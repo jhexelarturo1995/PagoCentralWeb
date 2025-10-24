@@ -1,0 +1,4 @@
+wwwroot\css\site.css
+wwwroot\img\logo-kasnet.png
+wwwroot\js\site.js
+wwwroot\img\avatar-default.png

@@ -1,0 +1,13 @@
+@{
+    int? idCliente = ViewBag.IdCliente as int?;
+     ViewData["Title"]="Validación correcta";
+     Layout = "_Layout";
+}
+<div class="card shadow-sm">
+    <div class="card-body text-center">
+        <h2 class="h5 mb-2">Muchas gracias!!</h2>
+        <p class="text-muted">La validación fue exitosa</p>
+        <a class="btn btn-primary" href="@Url.Action("List", new { idCliente = idCliente })">Ver mis comprobantes</a>
+
+    </div>
+</div>

@@ -1,0 +1,371 @@
+:root {
+    --pc-primary: #4b4cd3;
+    --pc-dark: #1b1b1b;
+}
+
+body {
+    background: #f6f7fb;
+}
+
+.navbar-brand img {
+    height: 28px
+}
+
+/* Card */
+.card {
+    border-radius: 1rem
+}
+
+/* Contenedor de input con label flotante */
+.inputs-design {
+    position: relative
+}
+
+/* Campos */
+.form-control {
+    border-radius: 16px;
+    padding: 1.25rem 1rem .75rem 1rem;
+    border: 1.5px solid #e6ebf5;
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s, transform .06s;
+}
+
+    .form-control:focus {
+        border-color: var(--pc-primary);
+        box-shadow: 0 0 0 6px rgba(75,76,211,.15);
+        outline: 0;
+    }
+
+/* Label flotante (input/textarea) */
+.form-label.floating,
+.inputs-design label {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    font-size: .9rem;
+    color: #6c757d;
+    transition: all .15s ease;
+    background: transparent;
+}
+
+.inputs-design input:focus + .form-label.floating,
+.inputs-design input:not(:placeholder-shown) + .form-label.floating,
+.inputs-design textarea:focus + .form-label.floating,
+.inputs-design textarea:not(:placeholder-shown) + .form-label.floating {
+    top: 4px;
+    left: 12px;
+    font-size: .75rem;
+    color: var(--pc-primary);
+    background: #fff;
+    padding: 0 6px;
+}
+
+/* Label para SELECT: siempre elevado; cambia color al focus */
+.inputs-design select + .form-label.floating {
+    top: -8px;
+    left: 12px;
+    font-size: .75rem;
+    background: #fff;
+    padding: 0 6px;
+}
+
+.inputs-design select:focus + .form-label.floating {
+    color: var(--pc-primary);
+}
+
+/* Estados y utilitarios */
+.btn-primary {
+    background: var(--pc-primary);
+    border-color: var(--pc-primary)
+}
+
+    .btn-primary:hover {
+        filter: brightness(1.05)
+    }
+
+    .btn-primary:active {
+        transform: translateY(1px)
+    }
+
+.text-brand {
+    color: var(--pc-primary)
+}
+
+.invalid-feedback {
+    display: none
+}
+
+.is-invalid ~ .invalid-feedback {
+    display: block
+}
+
+/* Flatpickr (calendario moderno) */
+.flatpickr-input {
+    cursor: pointer
+}
+
+.flatpickr-calendar {
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.12)
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange,
+.flatpickr-day.selected:hover {
+    background: var(--pc-primary);
+    border-color: var(--pc-primary)
+}
+
+.flatpickr-weekday {
+    color: var(--pc-dark)
+}
+
+.flatpickr-current-month .cur-month,
+.flatpickr-current-month .numInputWrapper input {
+    color: var(--pc-dark)
+}
+
+.flatpickr-day.today {
+    border-color: var(--pc-primary);
+    color: var(--pc-primary)
+}
+.choices__inner {
+    border-radius: 16px;
+}
+
+.choices__list--dropdown, .choices__list[aria-expanded] {
+    border-radius: 16px;
+    overflow: hidden;
+}
+/* Bordes redondeados del control */
+.inputs-design .choices__inner {
+    border-radius: 16px;
+    border: 1.5px solid #e6ebf5;
+    background: transparent;
+    padding: 0; /* reset del padding interno de Choices */
+}
+
+.inputs-design .choices__list--single {
+    padding: 1.25rem 2.25rem .75rem 1rem; /* igual que tus inputs */
+}
+
+/* Focus como tus inputs */
+.inputs-design .choices:focus-within .choices__inner {
+    border-color: var(--pc-primary);
+    box-shadow: 0 0 0 6px rgba(75,76,211,.15);
+}
+
+/* Flecha/caret alineada */
+.inputs-design .choices[data-type*="select-one"]::after {
+    right: 12px;
+    top: 22px;
+    border-width: 5px;
+}
+
+
+/* Label flotante para select con Choices
+   (ahora el hermano inmediato del label es .choices, no el select) */
+.inputs-design .choices + .form-label.floating {
+    top: -8px;
+    left: 12px;
+    font-size: .75rem;
+    background: #fff;
+    padding: 0 6px;
+    color: #6c757d;
+}
+
+.inputs-design .choices.is-focused + .form-label.floating,
+.inputs-design .choices.is-open + .form-label.floating {
+    color: var(--pc-primary);
+}
+/* Suaviza el borde del control cuando está abierto */
+.inputs-design .choices.is-open .choices__inner {
+  border-radius:16px !important;
+}
+
+/* Panel del dropdown: redondeado real y separado del control */
+.inputs-design .choices__list--dropdown,
+.inputs-design .choices__list[aria-expanded] {
+    border: 1.5px solid #e6ebf5;
+    border-radius: 16px;
+    overflow: hidden; /* respeta las esquinas */
+    box-shadow: 0 16px 40px rgba(0,0,0,.14);
+    margin-top: 8px; /* despega del control para que no “se aplasten” los bordes */
+}
+
+
+.inputs-design .choices {
+    z-index: 10;
+}
+
+.pc-item {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+
+.pc-date {
+    min-width: 64px;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 6px 8px;
+    line-height: 1.05;
+    margin-right: 12px;
+    background: #fafafa;
+}
+
+.pc-date-top {
+    font-size: .9rem;
+}
+
+.pc-date-year {
+    font-size: .95rem;
+}
+
+.pc-body {
+    margin-right: 12px;
+}
+
+.pc-title {
+    font-size: .95rem;
+    margin-bottom: 2px;
+    color: #111827;
+}
+
+.pc-line {
+    font-size: .85rem;
+    color: #4b5563;
+}
+
+.pc-icon {
+    font-size: 1.6rem;
+    color: #3b82f6;
+}
+/* azul */
+.pc-item:hover {
+    border-color: #c7cdd6;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+}
+
+/* ====== MENÚ USUARIO PagoCentral (respeta tu paleta) ====== */
+/* Avatares */
+.pc-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #eef1f5;
+}
+
+    .pc-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.pc-avatar-28 {
+    width: 28px;
+    height: 28px;
+}
+
+.pc-avatar-40 {
+    width: 40px;
+    height: 40px;
+}
+
+/* Botón pill que abre el menú */
+.pc-user-trigger {
+    background: #f8f9fb;
+    border: 1px solid #e6ebf5;
+    border-radius: 999px;
+    padding: .35rem .6rem;
+    line-height: 1;
+    color: #1b1b1b; /* var(--pc-dark) */
+}
+
+    .pc-user-trigger:hover {
+        background: #f1f3f8;
+        border-color: #e0e5ef;
+        color: #1b1b1b;
+    }
+
+.pc-maxw-120 {
+    max-width: 120px;
+}
+
+/* Dropdown “tarjeta clara” */
+.pc-menu {
+    background: #fff;
+    border: 1px solid #e6ebf5;
+    border-radius: 12px;
+    min-width: 300px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.06);
+}
+    /* forzar ancho auto en Bootstrap */
+    .pc-menu.dropdown-menu {
+        --bs-dropdown-min-width: auto;
+    }
+
+/* Cabecera */
+.pc-menu-head {
+    background: #fff;
+}
+
+.pc-menu-divider {
+    height: 1px;
+    background: #eef1f5;
+    margin: 0;
+}
+
+/* Ítems */
+.pc-menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .6rem .9rem;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    color: #1b1b1b;
+    font-size: .95rem;
+}
+
+    .pc-menu-item i {
+        opacity: .85;
+        font-size: 1.05rem;
+    }
+
+    .pc-menu-item:hover {
+        background: #f6f8fc;
+    }
+
+    .pc-menu-item.text-danger:hover {
+        background: #fff1f1;
+    }
+
+/* Alineación caret */
+#userMenuBtn .bi-chevron-down {
+    transition: transform .12s ease;
+}
+
+#userMenuBtn[aria-expanded="true"] .bi-chevron-down {
+    transform: rotate(180deg);
+}
+
+/* Evitar que el navbar (sticky) corte el dropdown en algunos casos */
+.navbar .dropdown-menu.pc-menu {
+    margin-top: .4rem;
+}
+
+/* Ajustes menores para integrarse con tu esquema */
+.navbar-light .navbar-nav .nav-link {
+    color: #1b1b1b;
+}
+/* legible sobre fondo blanco */

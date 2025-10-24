@@ -1,0 +1,156 @@
+﻿@using PagoCentral.Utils
+@{
+    var title = ViewData["Title"] as string ?? "PagoCentral";
+    var u = Context.GetUserSession();
+    var showMenu = u?.ShowMenu ?? false;     // bool
+    var idCliente = u?.nu_id_cliente ?? 0;   // int
+    var tieneCliente = idCliente > 0;
+}
+
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@title</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    <!-- SIEMPRE EXPANDIDO -->
+    <nav class="navbar navbar-expand navbar-light bg-white border-bottom sticky-top">
+        <div class="container">
+
+            @if (showMenu && tieneCliente)
+            {
+                <a class="navbar-brand d-flex align-items-center"
+                   href='@Url.Action("ValidExitosa", "Receipts", new { idCliente = idCliente, showmenu = showMenu })'>
+                    <img src="~/img/logo-kasnet.png" alt="KasNet" class="me-2" style="height:32px;width:auto;">
+                </a>
+            }
+            else
+            {
+                <a class="navbar-brand d-flex align-items-center"
+                   href='@Url.Action("Index", "Receipts")'>
+                    <img src="~/img/logo-kasnet.png" alt="KasNet" class="me-2" style="height:32px;width:auto;">
+                </a>
+            }
+
+            @if (showMenu && tieneCliente)
+            {
+                <!-- SIN TOGGLER, SIN COLLAPSE -->
+                <div id="mainNav" class="navbar-collapse">
+                    <ul class="navbar-nav ms-auto align-items-center gap-2">
+
+                        <!-- Botón SIEMPRE visible
+                        <li class="nav-item d-lg-none">
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    onclick="irListaComprobantes(@idCliente)">
+                                <i class="bi bi-receipt"></i> Lista Comprobantes
+                            </button>
+                        </li>-->
+
+                        <!-- Menú de usuario (pill) -->
+                        <li class="nav-item dropdown">
+                            <button type="button"
+                                    class="btn pc-user-trigger d-flex align-items-center gap-2"
+                                    id="userMenuBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="pc-avatar pc-avatar-28">
+                                    <img src="~/img/avatar-default.png" alt="Usuario">
+                                </span>
+                                <span class="fw-semibold text-truncate pc-maxw-120">
+                                    @u?.vc_usuario
+                                </span>
+                                <i class="bi bi-chevron-down small opacity-75"></i>
+                            </button>
+
+                            <div class="dropdown-menu dropdown-menu-end p-0 pc-menu"
+                                 aria-labelledby="userMenuBtn">
+
+                                <div class="pc-menu-head d-flex align-items-center gap-3 p-3">
+                                    <span class="pc-avatar pc-avatar-40">
+                                        <img src="~/img/avatar-default.png" alt="Usuario">
+                                    </span>
+                                    <div class="lh-sm">
+                                        <div class="fw-semibold">@u?.vc_usuario</div>
+                                        <div class="text-muted small">@u?.vc_usuario</div>
+                                    </div>
+                                </div>
+
+                                <div class="pc-menu-divider"></div>
+
+                                <button type="button" class="pc-menu-item"
+                                        onclick="irActualizarDatos()">
+                                    <i class="bi bi-person-gear"></i>
+                                    <span>Actualizar datos</span>
+                                </button>
+
+                                <button type="button" class="pc-menu-item"
+                                        onclick="irListaComprobantes(@idCliente)">
+                                    <i class="bi bi-receipt"></i>
+                                    <span>Lista comprobantes</span>
+                                </button>
+
+                                <div class="pc-menu-divider"></div>
+
+                                <button type="button" class="pc-menu-item text-danger"
+                                        onclick="cerrarSesion()">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span>Cerrar sesión</span>
+                                </button>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            }
+        </div>
+    </nav>
+
+    <!-- Form oculto para Logout (POST + AntiForgery) -->
+    <form id="logoutForm" method="post" action='@Url.Action("Logout","Home")' class="d-none">
+        @Html.AntiForgeryToken()
+    </form>
+
+    <main class="container my-4">
+        @RenderBody()
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+            integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+
+    <script>
+        function getCsrf() {
+            const input = document.querySelector('#logoutForm input[name="__RequestVerificationToken"]');
+            return input ? input.value : '';
+        }
+
+        async function cerrarSesion() {
+            try {
+                await fetch('@Url.Action("Logout", "Home")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                    body: '__RequestVerificationToken=' + encodeURIComponent(getCsrf()),
+                    credentials: 'same-origin'
+                });
+            } catch (_) {}
+            window.location.replace('@Url.Action("Index", "Receipts")');
+        }
+
+        function irActualizarDatos(){
+          window.location.href='@Url.Action("UpdateProfile", "Receipts")';
+        }
+        function irListaComprobantes(idCliente){
+          const base = '@Url.Content("~/Receipts")';
+          const url  = `${base}/${encodeURIComponent(idCliente)}/List`;
+          window.location.href = url;
+        }
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
